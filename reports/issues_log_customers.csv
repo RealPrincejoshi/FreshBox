@@ -1,0 +1,4 @@
+issue_id,file,column,quality_dimension,rows_affected,count_basis,status,problem,action
+ISS-01,customers.csv,household_size,Completeness,69,unique customers,Fixed,Observed household sizes are 1 to 6; 69 rows have 99 (suspected missing-value sentinel).,Keep household_size blank (pd.NA) using Int64 and set household_size_is_missing to 1.
+ISS-02,customers.csv,city,Consistency,1295,unique customers,Fixed,"19 city strings instead of 12 (spaces, casing, Bombay/Bangalore/New Delhi).","Strip spaces, title-case, map synonyms to 12 official cities."
+ISS-03,customers.csv,signup_date,Datatype preparation,20574,unique customers,Prepared,Valid date strings require datetime parsing for analysis.,Convert signup_date column using pd.to_datetime().

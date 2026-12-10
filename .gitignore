@@ -1,0 +1,24 @@
+# Python environment
+.venv/
+.venv313/
+
+# Temporary files
+__pycache__/
+.ipynb_checkpoints/
+.pytest_cache/
+*.pyc
+logs/*.pid
+
+# Private configuration
+.env
+.streamlit/secrets.toml
+
+# Trained models
+models/
+
+# Optional generated files
+outputs/segmentation/one_page_persona_sheet.png
+outputs/segmentation/persona_sheet.md
+reports/city_demand_forecast.png
+reports/city_forecast_grid.png
+reports/voucher_dashboard.png

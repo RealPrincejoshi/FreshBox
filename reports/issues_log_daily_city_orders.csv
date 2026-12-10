@@ -1,0 +1,5 @@
+issue_id,file,column,quality_dimension,rows_affected,count_basis,status,problem,action
+ISS-11,daily_city_orders.csv,"all (date, city)",Uniqueness,12,raw duplicate rows,Fixed,"12 exact duplicate (date, city) rows, all in Kochi.",Drop exact duplicate rows keeping first occurrence.
+ISS-12,daily_city_orders.csv,date,Datatype preparation,6184,unique city-days (post-dedup),Prepared,Valid date strings require datetime parsing for forecasting.,Convert date column using pd.to_datetime().
+ISS-13,daily_city_orders.csv,date (Lucknow),Completeness,8,missing calendar city-days,Fixed,Lucknow is missing 8 consecutive calendar days (2025-07-30 to 2025-08-06).,"Reindex full 12-city x 516-day grid (6,192 rows), keep missing day values as pd.NA (Int64), add is_missing_day (1/0) flag."
+ISS-14,daily_city_orders.csv,orders (Chennai),Accuracy,2,unique city-days (post-dedup),Flagged,"2 isolated non-holiday days in Chennai (2025-06-11, 2025-12-27) record 0 orders despite 740-827 subscribers; root cause unknown.",Keep both recorded 0 values intact and add is_zero_order_anomaly (1/0) review flag.

@@ -1,0 +1,4 @@
+issue_id,file,column,quality_dimension,rows_affected,count_basis,status,problem,action
+ISS-15,test_features.csv,avg_rating,Accuracy / Completeness,8875,"March test customers (4,926 rescaled, 3,949 missing)",Fixed,"Month 15 ratings appear to use a 1-10 scale (mean 7.45, max 10.0) and 3,949 rows are NaN.",Divide avg_rating by 2 to match 1-5 scale in ma_clean and add has_rating (1/0) flag.
+ISS-16,test_features.csv,delivery_delays,Validity,1,March test customers,Fixed,1 March test row (FB110382) has more delivery_delays (2) than delivered orders (1).,"Keep row, set delivery_delays to pd.NA (Int64), and set delivery_delays_missing = 1."
+ISS-17,test_features.csv,"last_login_date, delivery_delays",Consistency / Schema,8875,March test customers,Fixed,Contains dropped column last_login_date and lacks ma_clean schema flags/dtypes.,"Drop last_login_date, cast delivery_delays to Int64, and add delivery_delays_missing (1/0)."

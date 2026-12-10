@@ -1,0 +1,20 @@
+{
+  "churn_schema": true,
+  "churn_coverage": true,
+  "churn_probability_range": true,
+  "forecast_schema": true,
+  "forecast_coverage": true,
+  "forecast_valid": true,
+  "voucher_schema": true,
+  "voucher_coverage_and_budget": true,
+  "persona_coverage": true,
+  "issue_log": true,
+  "validation_coverage": true,
+  "standalone_churn_feature_and_prediction_parity": true,
+  "voucher_ranking_parity": true,
+  "app_complete": true,
+  "zero_eligible_scenario": true,
+  "reduced_budget_scenario": true,
+  "forecast_cli_parity": true,
+  "voucher_cli_parity": true
+}

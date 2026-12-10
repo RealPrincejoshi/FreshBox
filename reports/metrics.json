@@ -1,0 +1,20 @@
+{
+  "validation_rows": 27751,
+  "roc_auc": 0.8261583883439069,
+  "pr_auc": 0.35321792649009465,
+  "brier": 0.06646334882167396,
+  "log_loss": 0.23255934313561805,
+  "historical_churn": 0.08098115475137292,
+  "test_mean_risk": 0.08934201949295775,
+  "threshold_15_precision": 0.29239388062917476,
+  "threshold_15_recall": 0.5658882402001668,
+  "threshold_15_f1": 0.38556613155277736,
+  "threshold_20_f1": 0.3866813833701251,
+  "at_risk_count": 1621,
+  "forecast_total": 21044.79,
+  "voucher_count": 1000,
+  "voucher_cost": 200000,
+  "expected_net": 323150.14866234467,
+  "expected_saves": 90.4546515,
+  "spend_method": "avg_history"
+}
