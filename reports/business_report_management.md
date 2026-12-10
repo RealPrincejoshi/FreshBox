@@ -20,7 +20,7 @@ About 8.1% of labelled customer-months ended in cancellation the next month. In 
 
 
 
-Start with customers who have service problems. Remind inactive customers about flexible meal options. Use offers where they are likely to be worth the cost. Past churn means February customers who cancelled in March. April outcomes are not available.
+Start with customers who have service problems. For active subscribers who often skip deliveries, test reminders about flexible delivery options. Use offers where they are likely to be worth the cost. Past churn means February customers who cancelled in March. April outcomes are not available.
 
 ## Voucher plan
 

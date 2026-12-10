@@ -121,20 +121,11 @@ else:
     b.metric('Daily average', f'{daily.mean():,.1f}')
     c.metric('Cities selected', view['city'].nunique())
 
-    # Daily forecast for each selected city
-    st.subheader('Daily order forecast by city')
+        # Total demand across selected cities
+    st.subheader('Total orders per day')
+    st.line_chart(daily, height=350)
 
-    comparison = view.pivot(
-        index='date',
-        columns='city',
-        values='predicted_orders'
-    )
-
-    st.line_chart(comparison, height=450)
-
-    st.caption('Each line represents one city.')
-
-    # Individual city comparison
+    # Compare individual cities
     if view['city'].nunique() > 1:
 
         st.subheader('Daily forecast by city')
@@ -145,9 +136,9 @@ else:
             values='predicted_orders'
         )
 
-        st.line_chart(comparison)
+        st.line_chart(comparison, height=450)
 
-        st.caption('Compare daily demand across selected cities.')
+        st.caption('Each line represents one city.')
 
     # Forecast data table
     st.subheader('Forecast data')
