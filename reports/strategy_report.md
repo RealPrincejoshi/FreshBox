@@ -67,7 +67,7 @@ Historical next-month churn is 8.10%. Lower ratings and low app use are associat
 
 ## Results and limitations
 
-Five clean files and 18 audit entries are generated. The cleaning script reproduces the notebook outputs. The remaining source mismatch and uncertain anomaly causes are recorded. EDA uses all labelled months and is descriptive, not an untouched model test.
+Five clean files and 20 audit entries are generated. The cleaning script reproduces the notebook outputs. The remaining source mismatch and uncertain anomaly causes are recorded. EDA uses all labelled months and is descriptive, not an untouched model test.
 
 Evidence: notebook 01, issues_log_master.csv and data/processed/.
 

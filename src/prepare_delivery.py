@@ -54,7 +54,7 @@ def main():
     checks['voucher_schema'] = list(vouchers.columns) == ['customer_id']
     checks['voucher_coverage_and_budget'] = vouchers.customer_id.is_unique and set(vouchers.customer_id).issubset(tf.customer_id) and len(vouchers) <= MAX_VOUCHERS
     checks['persona_coverage'] = personas.customer_id.is_unique and set(personas.customer_id) == set(tf.customer_id)
-    checks['issue_log'] = issues.issue_id.is_unique and len(issues) == 18
+    checks['issue_log'] = issues.issue_id.is_unique and len(issues) == 20
     checks['validation_coverage'] = len(val) == len(lt[lt.snapshot_month >= 12]) and not val.duplicated(['customer_id','snapshot_month']).any()
 
     # Rebuild test features with the standalone script, not notebook variables.
