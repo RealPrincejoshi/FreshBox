@@ -1,4 +1,4 @@
-# Phase 2 experiment notes
+# Phase 2 strategy — draft
 Selected: ('Reduced', 'KMeans', 5). Three-month window; trained on month 8.
 Reason: K=3 separates groups better, but reduced K=5 identifies distinct support-heavy, high-spend and highly engaged groups, plus skippers and discount-focused customers. Resampling stability is high. The extra campaigns are hypotheses that need testing.
 Validation comparison:
