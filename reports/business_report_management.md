@@ -30,28 +30,28 @@ Choose customers by expected profit, not just cancellation risk. Do not spend mo
 
 # Planning daily orders
 
-Plan for about 21,045 orders across 12 cities from 1 to 28 June 2026. Use the daily forecast for each city when buying ingredients and arranging delivery staff.
+Plan for about 20,739 orders across 12 cities from 1 to 28 June 2026. Use the daily forecast for each city when buying ingredients and arranging delivery staff.
 
 | City | Predicted orders, June 1–28 |
 | --- | --- |
-| Mumbai | 4,002 |
-| Bengaluru | 3,141 |
-| Delhi | 2,951 |
-| Hyderabad | 2,037 |
-| Chennai | 1,551 |
-| Pune | 1,521 |
-| Ahmedabad | 1,322 |
-| Kolkata | 1,139 |
-| Jaipur | 962 |
-| Indore | 908 |
-| Lucknow | 786 |
-| Kochi | 726 |
+| Mumbai | 3,933 |
+| Bengaluru | 3,103 |
+| Delhi | 2,912 |
+| Hyderabad | 2,006 |
+| Chennai | 1,523 |
+| Pune | 1,495 |
+| Ahmedabad | 1,310 |
+| Kolkata | 1,121 |
+| Jaipur | 938 |
+| Indore | 901 |
+| Lucknow | 781 |
+| Kochi | 716 |
 
 
 
 ## What could go wrong?
 
-In the later historical test, total absolute forecast error was 13.94% of actual orders. Unplanned promotions, holidays and changes in subscriber numbers may lead to larger errors. Keep some extra stock and update staffing when actual orders arrive.
+In the later historical test, total absolute forecast error was 13.78% of actual orders. Unplanned promotions, holidays and changes in subscriber numbers may lead to larger errors. Keep some extra stock and update staffing when actual orders arrive.
 
 If the save rate, profit margin and extra months are all lower than expected, the original voucher list could lose INR 121,527. Under those assumptions, a new list would contain only 26 customers. Test a small campaign against a randomly selected group who receive no voucher.
 

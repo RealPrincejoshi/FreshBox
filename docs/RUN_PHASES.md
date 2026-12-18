@@ -18,7 +18,7 @@ python run_notebook.py notebooks/05_retention_decision.ipynb
 python src/data_cleaning.py
 python src/segmentation.py
 python src/run_churn.py --output reports/churn_cli_check.csv
-python src/forecast_pipeline.py --data data/processed/daily_city_orders_clean.csv --model "Equal Blend (Ridge + LGB + XGB)" --alpha 1.0 --lookback 30 --output reports/standalone_forecast.csv
+python src/forecast_pipeline.py --data data/processed/daily_city_orders_clean.csv --model "Simple Ridge" --alpha 1.0 --lookback 30 --output reports/standalone_forecast.csv
 python src/retention_pipeline.py --history data/processed/monthly_activity_clean.csv --test data/processed/test_features_clean.csv --churn submissions/churn_test.csv --output reports/voucher_cli_check.csv
 ```
 

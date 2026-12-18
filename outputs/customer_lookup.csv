@@ -535,7 +535,7 @@ FB116604,Chennai,4 meals,0.8,0.2,4.2,1.0,cum avg rating; rating roll3; months ob
 FB111863,Mumbai,3 meals,1.0,0.0,3.0,0.0,last known rating; sessions roll3 vs cum; avg rating,0.104914,Disengaged skippers,Test flexible delivery reminders,2822.213333333333,-66.75963965600002,False
 FB112080,Delhi,3 meals,0.6,0.4,3.0,1.0,last known rating; avg rating; sessions roll3 vs cum,0.255412,Service-friction customers,Proactive support and service recovery,2481.266666666667,85.18537684,True
 FB117962,Mumbai,3 meals,0.2,0.8,3.1,0.0,last known rating; skip rate; sessions per week,0.119365,Disengaged skippers,Test flexible delivery reminders,1688.5555555555554,-109.30050475000002,False
-FB113258,Lucknow,2 meals,0.8,0.2,2.8,5.0,last known rating; avg rating; delays roll3,0.147605,Service-friction customers,Proactive support and service recovery,1989.8666666666663,-67.82857880000003,False
+FB113258,Lucknow,2 meals,0.8,0.2,2.8,5.0,last known rating; avg rating; delays roll3,0.147606,Service-friction customers,Proactive support and service recovery,1989.8666666666663,-67.82768336000004,False
 FB101249,Kochi,3 meals,0.6,0.4,3.9,0.0,orders pw vs roll3; cum avg rating; sessions pw roll3,0.033969,Disengaged skippers,Test flexible delivery reminders,2191.2799999999997,-166.503984356,False
 FB112547,Indore,2 meals,0.8,0.2,2.8,0.0,last known rating; rating vs cum; sessions pw diff 1m,0.044334,Service-friction customers,Proactive support and service recovery,1516.6666666666665,-169.74204500000002,False
 FB107458,Hyderabad,2 meals,0.4,0.6,2.9,1.0,last known rating; sessions per week; sessions pw roll3,0.19508,Disengaged skippers,Test flexible delivery reminders,814.5511111111111,-128.49381616,False

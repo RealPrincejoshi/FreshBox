@@ -132,20 +132,54 @@ section('Step 7. Train and save the result',f'Refit on all labelled months and a
 note('Evidence: notebook 03, model comparison, calibration, fold and error tables; metrics.json and churn_test.csv. Validation informed model choice; April outcomes are hidden.')
 
 page('4. Daily order forecasting','Phase 4 | 10 marks | Part 1 of 2')
+
 section('Objective','Forecast orders for each of 12 cities for 1–28 June 2026 so operations can plan ingredients and staff.')
-section('Step 1. Prepare time series','Use the daily city orders source through 31 May. Handle missing and flagged days within each training period, not using future observations. Compare forecasts with actual demand on four historical 28-day folds.')
-section('Step 2. Separate subscriber trend and order rate','Predict future active subscribers with a linear trend. Predict orders per subscriber using city, weekday, calendar features and historical lags. Multiply the two predictions. Lags of at least 28 days are available for every day in the forecast horizon, avoiding recursive insertion of predicted orders.')
-grid([['Subscriber method','Selection WAPE (%)'],['30-day trend','0.5575'],['Last known count','1.0524'],['60-day trend','1.1713'],['90-day trend','1.4548']],[300,205])
-section('Step 3. Compare order models','Use the first three folds for selection and the fourth as a later-period check. WAPE = total absolute error divided by total actual orders, multiplied by 100. MAE gives error in orders, while RMSE penalizes large errors.')
-grid([['Model','Selection WAPE (%)'],['Equal blend (Ridge, LightGBM, XGBoost)',selection_wape],['XGBoost rate','13.51'],['Ridge rate','13.53'],['LightGBM rate','13.54'],['Random Forest rate','13.70'],['Holt-Winters','14.43'],['Same-weekday average','15.86'],['Last-week seasonal naive','20.04'],['Last-day naive','34.28']],[350,155])
+
+section('Step 1. Prepare time series','Use daily city orders through 31 May. Handle missing and flagged days within each training period. Compare models on four historical 28-day folds.')
+
+section('Step 2. Separate subscriber trend and order rate','Estimate active subscribers using a 30-day linear trend. Use Simple Ridge Regression to predict orders per subscriber using city, weekday, calendar month, holiday and promotion indicators. Multiply predicted subscribers by predicted order rate.')
+
+grid([['Subscriber method','Selection WAPE (%)'],
+      ['30-day trend','0.5575'],
+      ['Last known count','1.0524'],
+      ['60-day trend','1.1713'],
+      ['90-day trend','1.4548']],[300,205])
+
+section('Step 3. Compare order models','Use the first three folds for model selection and the fourth for later evaluation. WAPE measures total absolute error relative to actual demand, making it useful for business planning across cities.')
+
+grid([['Model','Selection WAPE (%)'],
+      [model,selection_wape],
+      ['XGBoost rate','13.51'],
+      ['LightGBM rate','13.54'],
+      ['Random Forest rate','13.70'],
+      ['Holt-Winters','14.43'],
+      ['Same-weekday average','15.86'],
+      ['Last-week seasonal naive','20.04'],
+      ['Last-day naive','34.28']],[350,155])
+
 note('Evidence: notebook 04 and reports/phase4_evidence.md. These are historical model-selection results.')
+
 page('4. Daily order forecasting (continued)','Phase 4 | Part 2 of 2')
-section('Step 4. Check the design choices','Subscriber-scaled XGBoost had WAPE 13.51% versus 14.84% for direct-order XGBoost in the comparison. Keeping the flagged Chennai zeros gave 13.58%. These tests support the chosen approach; they do not establish the true cause of zero demand.')
-section('Step 5. Check the later fold',f'The equal blend has WAPE {later_wape}% versus {naive_wape}% for the last-week baseline. Individual models are close, and XGBoost is slightly better on the later fold. Keep the equal blend selected from the first three folds. The historical folds were previously explored.')
-section('Step 6. Find where the forecast goes wrong','City-level errors differ. Lucknow, Kochi and Indore have relatively high percentage errors in the recorded error analysis. Holidays and unannounced promotions are harder to forecast.')
-grid([['Error group','WAPE (%)','Interpretation'],['Lucknow','19.45','Smaller demand makes percentage error larger.'],['Kochi','18.37','Review local demand fluctuations.'],['Indore','16.82','Review local demand fluctuations.'],['Normal days','12.67','Lower error in recorded comparison.'],['Public holidays','23.10','Demand changes on holidays.'],['Unannounced promotions','18.31','Extra demand is not known in advance.']],[155,90,260])
-section('Step 7. Save the June forecast',f'Generate 336 unique city-day predictions with nonnegative orders. The total is {M["forecast_total"]:,.2f} orders. The standalone script matches the submission file. The app shows city totals, daily forecasts and historical error information.')
-section('Limits','Actual future holiday and promotion indicators are not supplied; the main forecast sets them to zero. Actual June orders are hidden. The subscriber trend can change and a point forecast is not a confidence interval.')
+
+section('Step 4. Check the design choices','XGBoost sensitivity experiments compared subscriber-scaled forecasting, direct order prediction, anomaly treatment and holiday information. These experiments support investigating subscriber-based forecasting but do not establish the best anomaly treatment for every model.')
+
+section('Step 5. Check the later fold',f'{model} achieved WAPE of {later_wape}% compared with {naive_wape}% for the last-week baseline. Simple Ridge was selected because it achieved the lowest selection WAPE among the compared models and is easier to explain and maintain. The historical folds were previously explored.')
+
+section('Step 6. Find where the forecast goes wrong','Lucknow and Kochi recorded the highest percentage errors. Holidays and unannounced promotions were harder to forecast than normal days.')
+
+grid([['Error group','WAPE (%)','Interpretation'],
+      ['Lucknow','19.40','Highest city-level percentage error.'],
+      ['Kochi','18.33','Review local demand fluctuations.'],
+      ['Indore','16.35','Review local demand fluctuations.'],
+      ['Mumbai','10.65','Lowest city-level percentage error.'],
+      ['Normal days','12.54','Lower forecasting error.'],
+      ['Public holidays','22.02','Holiday demand is harder to predict.'],
+      ['Unannounced promotions','18.00','Promotion schedules are unavailable.']],[155,90,260])
+
+section('Step 7. Save the June forecast',f'Generate 336 unique city-day predictions with nonnegative orders. The total is {M["forecast_total"]:,.2f} orders. The standalone script matches the submission file. The app shows city totals, daily forecasts and historical errors.')
+
+section('Limits','Future holiday and promotion schedules are unavailable, so their indicators are set to zero. Actual June orders are hidden. Subscriber trends can change and point forecasts do not express uncertainty.')
+
 note('Evidence: notebook 04, phase4_evidence.md, city_forecast_validation.csv and orders_forecast.csv.')
 
 page('5. Retention decision','Phase 5 | 10 marks | Part 1 of 2')

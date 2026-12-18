@@ -14,7 +14,7 @@ FreshBox wants to understand its customers, predict who may cancel, plan city-le
 | 1. Data audit | Inspect, clean and verify five files; study business patterns | 20 audit entries and five clean datasets |
 | 2. Segmentation | K-Means, five groups, recent three-month behaviour | 8,875 March customers assigned; resampling ARI 0.9743 |
 | 3. Churn | Equal Logistic Regression and XGBoost probability blend | Validation ROC-AUC 0.8262; 1,621 customers flagged at 15% risk |
-| 4. Forecast | Subscriber trend × order rate; Ridge, LightGBM and XGBoost | 336 predictions; later-fold WAPE 13.94% |
+| 4. Forecast | Subscriber trend × order rate; Simple Ridge Regression | 336 predictions; later-fold WAPE 13.78% |
 | 5. Retention | Rank positive expected net value | 1,000 vouchers; INR 200,000 cost; estimated net INR 323,150 |
 | 6. Delivery | Streamlit, reusable scripts and reports | Recorded pipeline run passed 18 delivery checks |
 

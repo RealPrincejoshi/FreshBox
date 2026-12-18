@@ -191,11 +191,11 @@ Forecast orders for each of 12 cities for 1–28 June 2026 so operations can pla
 
 ## Step 1. Prepare time series
 
-Use the daily city orders source through 31 May. Handle missing and flagged days within each training period, not using future observations. Compare forecasts with actual demand on four historical 28-day folds.
+Use daily city orders through 31 May. Handle missing and flagged days within each training period. Compare models on four historical 28-day folds.
 
 ## Step 2. Separate subscriber trend and order rate
 
-Predict future active subscribers with a linear trend. Predict orders per subscriber using city, weekday, calendar features and historical lags. Multiply the two predictions. Lags of at least 28 days are available for every day in the forecast horizon, avoiding recursive insertion of predicted orders.
+Estimate active subscribers using a 30-day linear trend. Use Simple Ridge Regression to predict orders per subscriber using city, weekday, calendar month, holiday and promotion indicators. Multiply predicted subscribers by predicted order rate.
 
 | Subscriber method | Selection WAPE (%) |
 | --- | --- |
@@ -208,13 +208,12 @@ Predict future active subscribers with a linear trend. Predict orders per subscr
 
 ## Step 3. Compare order models
 
-Use the first three folds for selection and the fourth as a later-period check. WAPE = total absolute error divided by total actual orders, multiplied by 100. MAE gives error in orders, while RMSE penalizes large errors.
+Use the first three folds for model selection and the fourth for later evaluation. WAPE measures total absolute error relative to actual demand, making it useful for business planning across cities.
 
 | Model | Selection WAPE (%) |
 | --- | --- |
-| Equal blend (Ridge, LightGBM, XGBoost) | 13.46 |
+| Simple Ridge | 13.28 |
 | XGBoost rate | 13.51 |
-| Ridge rate | 13.53 |
 | LightGBM rate | 13.54 |
 | Random Forest rate | 13.70 |
 | Holt-Winters | 14.43 |
@@ -232,34 +231,35 @@ Prince Joshi | Strategy report | Phase 4 | Part 2 of 2
 
 ## Step 4. Check the design choices
 
-Subscriber-scaled XGBoost had WAPE 13.51% versus 14.84% for direct-order XGBoost in the comparison. Keeping the flagged Chennai zeros gave 13.58%. These tests support the chosen approach; they do not establish the true cause of zero demand.
+XGBoost sensitivity experiments compared subscriber-scaled forecasting, direct order prediction, anomaly treatment and holiday information. These experiments support investigating subscriber-based forecasting but do not establish the best anomaly treatment for every model.
 
 ## Step 5. Check the later fold
 
-The equal blend has WAPE 13.94% versus 19.01% for the last-week baseline. Individual models are close, and XGBoost is slightly better on the later fold. Keep the equal blend selected from the first three folds. The historical folds were previously explored.
+Simple Ridge achieved WAPE of 13.78% compared with 19.01% for the last-week baseline. Simple Ridge was selected because it achieved the lowest selection WAPE among the compared models and is easier to explain and maintain. The historical folds were previously explored.
 
 ## Step 6. Find where the forecast goes wrong
 
-City-level errors differ. Lucknow, Kochi and Indore have relatively high percentage errors in the recorded error analysis. Holidays and unannounced promotions are harder to forecast.
+Lucknow and Kochi recorded the highest percentage errors. Holidays and unannounced promotions were harder to forecast than normal days.
 
 | Error group | WAPE (%) | Interpretation |
 | --- | --- | --- |
-| Lucknow | 19.45 | Smaller demand makes percentage error larger. |
-| Kochi | 18.37 | Review local demand fluctuations. |
-| Indore | 16.82 | Review local demand fluctuations. |
-| Normal days | 12.67 | Lower error in recorded comparison. |
-| Public holidays | 23.10 | Demand changes on holidays. |
-| Unannounced promotions | 18.31 | Extra demand is not known in advance. |
+| Lucknow | 19.40 | Highest city-level percentage error. |
+| Kochi | 18.33 | Review local demand fluctuations. |
+| Indore | 16.35 | Review local demand fluctuations. |
+| Mumbai | 10.65 | Lowest city-level percentage error. |
+| Normal days | 12.54 | Lower forecasting error. |
+| Public holidays | 22.02 | Holiday demand is harder to predict. |
+| Unannounced promotions | 18.00 | Promotion schedules are unavailable. |
 
 
 
 ## Step 7. Save the June forecast
 
-Generate 336 unique city-day predictions with nonnegative orders. The total is 21,044.79 orders. The standalone script matches the submission file. The app shows city totals, daily forecasts and historical error information.
+Generate 336 unique city-day predictions with nonnegative orders. The total is 20,738.71 orders. The standalone script matches the submission file. The app shows city totals, daily forecasts and historical errors.
 
 ## Limits
 
-Actual future holiday and promotion indicators are not supplied; the main forecast sets them to zero. Actual June orders are hidden. The subscriber trend can change and a point forecast is not a confidence interval.
+Future holiday and promotion schedules are unavailable, so their indicators are set to zero. Actual June orders are hidden. Subscriber trends can change and point forecasts do not express uncertainty.
 
 Evidence: notebook 04, phase4_evidence.md, city_forecast_validation.csv and orders_forecast.csv.
 
