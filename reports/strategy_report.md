@@ -277,9 +277,9 @@ Budget INR 200,000; voucher cost INR 200; assumed save rate 30%; six extra month
 
 ## Step 2. Estimate monthly spending
 
-Order value is already after discounts. Convert spend to weekly values using the inferred calendar, then multiply by 52/12. Compare latest spend, three-month, six-month and all-history averages using later spending among customers who stayed. Select normalized avg_history in the recorded run.
+Order value is already after discounts. Convert spend to weekly values using the inferred calendar, then multiply by 52/12. Earlier experiments compared spending estimates. The simplified notebook uses the selected normalized all-history average.
 
-| Later spending comparison | Actual-spend MAE (INR) |
+| Archived spending comparison | Actual-spend MAE (INR) |
 | --- | --- |
 | Normalized: avg_history | 1,178.36 |
 | Original: avg_history | 1,334.82 |
@@ -298,24 +298,19 @@ Expected net = churn probability × estimated monthly spend × save rate × extr
 
 Keep only positive expected values, sort highest first (customer ID breaks ties) and take at most 1,000. With equal costs and additive benefits this maximizes estimated net value under the assumptions. Risk × spend produces the same order when multipliers are fixed. Positive EV can leave budget unused.
 
-Evidence: notebook 05, voucher_spend_comparison.csv and voucher_spend_later.csv. Spending tests measure historical errors, not guaranteed future spending.
+Evidence: notebook 05 and archived spending experiments in voucher_spend_comparison.csv and voucher_spend_later.csv. Spending tests measure historical errors, not guaranteed future spending.
 
 # 5. Retention decision (continued)
 
 Prince Joshi | Strategy report | Phase 5 | Part 2 of 2
 
-## Step 5. Compare policies using past outcomes
+## Step 5. Evaluate the policy using past outcomes
 
-For M12–M14, select without actual churn labels, then score the list using known outcomes and a common six-month spending proxy. Repeat random allocation 100 times. These results are simulations using the assumed voucher effect.
+For M12–M14, select without actual churn labels, then score the list using known outcomes and a common six-month spending proxy. These results are simulations using the assumed voucher effect.
 
 | Policy | Mean simulated net value (INR) |
 | --- | --- |
 | Positive EV | 352,213 |
-| Risk x spend | 352,213 |
-| Risk only | 272,708 |
-| Spend only | 10,080 |
-| No voucher | 0 |
-| Random (mean of 100) | -87,459 |
 
 
 
@@ -367,7 +362,7 @@ Run python run_all.py from the repository root. It executes all five notebooks i
 
 ## Step 2. Use the app
 
-Run streamlit run app.py. The customer view shows persona, predicted risk, voucher decision and reasons. The listed model risk factors are Logistic Regression contributions, not exact explanations of the blended probability. The city view shows individual and multiple-city daily forecasts, historical errors and CSV downloads. Changing voucher assumptions recalculates the list without retraining churn models.
+Run streamlit run app.py. The customer view shows persona, predicted risk, voucher decision and reasons. The listed model risk factors are Logistic Regression contributions, not exact explanations of the blended probability. The city view shows individual and multiple-city daily forecasts, historical errors and CSV downloads. The app uses fixed voucher assumptions. Alternative scenarios are evaluated in Phase 5.
 
 ## Step 3. Verify outputs
 

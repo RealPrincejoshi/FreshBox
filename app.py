@@ -64,13 +64,13 @@ risk_labels = {
     'tickets roll3': 'Recent support requests',
 }
 
-st.sidebar.subheader('Voucher assumptions')
-st.sidebar.caption('Change these for hypothetical scenarios. Official budget: INR 200,000; voucher cost: INR 200.')
-budget = st.sidebar.number_input('Budget (INR)', min_value=0, value=200000, step=10000)
-cost = st.sidebar.number_input('Voucher cost (INR)', min_value=1, value=200, step=50)
-effectiveness = st.sidebar.slider('Save rate (%)', 0, 100, 30) / 100
-months = st.sidebar.slider('Extra retained months', 1, 12, 6)
-margin = st.sidebar.slider('Profit margin (%)', 0, 100, 25) / 100
+# Official voucher assumptions
+budget = 200_000
+cost = 200
+effectiveness = 0.30
+months = 6
+margin = 0.25
+
 selected = rank_vouchers(customers, budget, cost, effectiveness, months, margin)
 selected_ids = set(selected.customer_id)
 
@@ -90,7 +90,7 @@ if page == 'Overview':
     table.columns = ['Customer persona', 'March customers', 'Past churn (%)', 'Suggested marketing action']
     st.dataframe(table, hide_index=True)
     st.caption('Customer counts are for March 2026. Historical churn is the percentage of February persona members who cancelled in March.')
-    st.download_button('Download scenario voucher list', selected[['customer_id']].to_csv(index=False), 'voucher_list.csv', 'text/csv')
+    st.download_button('Download voucher list', selected[['customer_id']].to_csv(index=False), 'voucher_list.csv', 'text/csv')
 
 elif page == 'Customer lookup':
     st.title('Customer lookup')

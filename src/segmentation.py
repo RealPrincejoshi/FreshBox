@@ -36,34 +36,49 @@ tf = pd.read_csv(path / 'test_features_clean.csv')
 print(cs.shape, ma.shape, lt.shape, tf.shape)
 
 # Notebook cell 6
-# One row in ma represents one customer during one month.
-display(ma.head(), ma.describe().T)
-print('Registered:', cs.customer_id.nunique())
-print('With activity:', ma.customer_id.nunique())
-print('Missing values:')
-
+ma.head()
 
 # Notebook cell 7
-print(ma.isna().sum())
+ma.describe().T
 
 # Notebook cell 8
-# Verify keys and customer coverage before grouping.
-assert cs.customer_id.is_unique and tf.customer_id.is_unique
-assert not ma.duplicated(['customer_id', 'month']).any()
-assert not lt.duplicated(['customer_id', 'snapshot_month']).any()
+print("Registered customers:", cs["customer_id"].nunique())
+print("Customers with activity:", ma["customer_id"].nunique())
+
+# Notebook cell 9
+print(ma.isna().sum())
+
+# Notebook cell 10
+assert cs.customer_id.is_unique
+assert tf.customer_id.is_unique
+assert not ma.duplicated(["customer_id", "month"]).any()
+assert not lt.duplicated(["customer_id", "snapshot_month"]).any()
+
+# Notebook cell 11
 assert ma.customer_id.isin(cs.customer_id).all()
 assert tf.customer_id.isin(cs.customer_id).all()
 assert tf.month.eq(15).all()
-ma.month.value_counts().sort_index().plot.bar(title='Monthly activity records')
-plt.show()
-
-# Notebook cell 10
-example = ma[ma.customer_id == 'FB100000']
-display(example[['month', 'orders', 'order_value_inr']])
-print('Average orders:', example.orders.mean())
-ma.groupby('customer_id').orders.mean().head()
 
 # Notebook cell 12
+ma["month"].value_counts().sort_index().plot.bar(
+    title="Monthly activity records"
+)
+plt.show()
+
+# Notebook cell 14
+example_id = ma["customer_id"].min()
+example = ma[ma["customer_id"] == example_id]
+
+# Notebook cell 15
+example[["month", "orders", "order_value_inr"]]
+
+# Notebook cell 16
+example["orders"].mean()
+
+# Notebook cell 17
+ma.groupby("customer_id")["orders"].mean().head()
+
+# Notebook cell 19
 # One reusable function: same calculations for every time window.
 def customer_features(data):
     result = data.groupby('customer_id').agg(
@@ -86,11 +101,11 @@ def customer_features(data):
 
 
 
-# Notebook cell 13
+# Notebook cell 20
 cust = customer_features(ma)
 cust.head()
 
-# Notebook cell 14
+# Notebook cell 21
 # Check that every monthly row is accounted for.
 assert cust.customer_id.is_unique
 assert cust.months_observed.sum() == len(ma)
@@ -98,56 +113,75 @@ assert cust.discount_share.dropna().between(0, 1).all()
 print('Customers:', len(cust))
 
 
-# Notebook cell 15
+# Notebook cell 22
 print('Zero gross spending:', cust.gross_spend.eq(0).sum())
 print(cust.isna().sum())
 
-# Notebook cell 17
-features = ['avg_orders', 'avg_spend', 'discount_share',
-            'avg_skipped', 'avg_sessions', 'avg_tickets']
+# Notebook cell 24
+features = ["avg_orders", "avg_spend", "discount_share",
+            "avg_skipped", "avg_sessions", "avg_tickets"]
+
+# Notebook cell 25
 cust[features].hist(figsize=(11, 6), bins=25)
 plt.tight_layout()
 plt.show()
-display(cust[features].describe().T)
-print(cust[features].skew())
 
-# Notebook cell 18
+# Notebook cell 26
+cust[features].describe().T
+
+# Notebook cell 27
+cust[features].skew()
+
+# Notebook cell 28
 # Do orders, spending and skipping describe overlapping behaviour?
 sns.heatmap(cust[features].corr(), annot=True, fmt='.2f', cmap='coolwarm')
 plt.show()
 sns.boxplot(x=cust.avg_spend)
 plt.show()
 
-# Notebook cell 21
+# Notebook cell 31
 activity = pd.concat([ma, tf], ignore_index=True)
 
 # Select only the months available at the snapshot date.
 
 
-# Notebook cell 22
-def snapshot(month):
-    recent = activity[activity.month.between(month - 2, month)]
-    if month == 15:
-        active = tf[['customer_id']]
-    else:
-        active = lt.loc[lt.snapshot_month == month, ['customer_id']]
-    return active.merge(customer_features(recent), on='customer_id',
-                        how='left', validate='one_to_one')
+# Notebook cell 32
+recent = activity[activity["month"].between(6, 8)]
+customer_summary = customer_features(recent)
+active = lt.loc[lt["snapshot_month"] == 8, ["customer_id"]]
+train = active.merge(customer_summary, on="customer_id", how="left", validate="one_to_one")
 
+# Notebook cell 33
+recent = activity[activity["month"].between(10, 12)]
+customer_summary = customer_features(recent)
+active = lt.loc[lt["snapshot_month"] == 12, ["customer_id"]]
+val = active.merge(customer_summary, on="customer_id", how="left", validate="one_to_one")
 
+# Notebook cell 34
+recent = activity[activity["month"].between(12, 14)]
+customer_summary = customer_features(recent)
+active = lt.loc[lt["snapshot_month"] == 14, ["customer_id"]]
+hold = active.merge(customer_summary, on="customer_id", how="left", validate="one_to_one")
 
-# Notebook cell 23
-train = snapshot(8)
-val = snapshot(12)
-hold = snapshot(14)
-march = snapshot(15)
-print(len(train), len(val), len(hold), len(march))
+# Notebook cell 35
+recent = activity[activity["month"].between(13, 15)]
+customer_summary = customer_features(recent)
+active = tf[["customer_id"]]
+march = active.merge(customer_summary, on="customer_id", how="left", validate="one_to_one")
 
+# Notebook cell 36
+print("Train:", len(train))
+print("Validation:", len(val))
+print("Hold:", len(hold))
+print("March:", len(march))
 
-# Notebook cell 24
-assert all(df.months_observed.between(1, 3).all() for df in [train, val, hold, march])
+# Notebook cell 37
+assert train["months_observed"].between(1, 3).all()
+assert val["months_observed"].between(1, 3).all()
+assert hold["months_observed"].between(1, 3).all()
+assert march["months_observed"].between(1, 3).all()
 
-# Notebook cell 26
+# Notebook cell 39
 from sklearn.preprocessing import StandardScaler
 from sklearn.impute import SimpleImputer
 from sklearn.pipeline import make_pipeline
@@ -155,13 +189,13 @@ from sklearn.cluster import KMeans
 from sklearn.mixture import GaussianMixture
 
 
-# Notebook cell 27
+# Notebook cell 40
 from sklearn.metrics import silhouette_score, davies_bouldin_score, adjusted_rand_score
 
 # Keep original values unchanged.
 
 
-# Notebook cell 28
+# Notebook cell 41
 def inputs(data, cols):
     X = data[cols].copy()
     X['discount_share'] = X.discount_share.fillna(0)
@@ -169,19 +203,28 @@ def inputs(data, cols):
 
 
 
-# Notebook cell 29
-reduced = ['avg_spend', 'discount_share', 'avg_skipped', 'avg_sessions', 'avg_tickets']
-sets = {'Full': features, 'Reduced': reduced}
-prep = make_pipeline(SimpleImputer(strategy='median'), StandardScaler())
+# Notebook cell 42
+reduced = ["avg_spend", "discount_share", "avg_skipped",
+           "avg_sessions", "avg_tickets"]
+
+sets = {"Full": features, "Reduced": reduced}
+
+# Notebook cell 43
+prep = make_pipeline(
+    SimpleImputer(strategy="median"),
+    StandardScaler()
+)
+
+# Notebook cell 44
 X_train = prep.fit_transform(inputs(train, features))
 X_val = prep.transform(inputs(val, features))
 
+# Notebook cell 45
+pd.DataFrame(X_train, columns=features).head()
 
-# Notebook cell 30
-display(pd.DataFrame(X_train, columns=features).head())
-
-# Notebook cell 32
+# Notebook cell 47
 rows = []
+
 for k in range(2, 9):
     model = KMeans(n_clusters=k, random_state=42, n_init=10)
     model.fit(X_train)
@@ -189,17 +232,20 @@ for k in range(2, 9):
     score = silhouette_score(X_val, labels, sample_size=2000, random_state=42)
     rows.append([k, model.inertia_, score, davies_bouldin_score(X_val, labels)])
 
-sweep = pd.DataFrame(rows, columns=['K', 'inertia', 'silhouette', 'DBI'])
-display(sweep.round(4))
-sweep.plot(x='K', y='inertia', marker='o', title='Elbow method (training)')
+# Notebook cell 48
+sweep = pd.DataFrame(rows, columns=["K", "inertia", "silhouette", "DBI"])
+sweep.round(4)
+
+# Notebook cell 49
+sweep.plot(x="K", y="inertia", marker="o", title="Elbow Method")
 plt.show()
 
-# Notebook cell 35
+# Notebook cell 52
 results = []
 models = {}
 
 
-# Notebook cell 36
+# Notebook cell 53
 for set_name, cols in sets.items():
     scaler = make_pipeline(SimpleImputer(strategy='median'), StandardScaler())
     A = scaler.fit_transform(inputs(train, cols))
@@ -223,25 +269,42 @@ for set_name, cols in sets.items():
 
 
 
-# Notebook cell 37
-experiments = pd.DataFrame(results, columns=['features', 'model', 'K',
-                           'silhouette', 'DBI', 'min_share', 'converged'])
-experiments.sort_values('silhouette', ascending=False).round(4)
+# Notebook cell 54
+experiments = pd.DataFrame(results, columns=[
+    "features", "model", "K", "silhouette",
+    "DBI", "min_share", "converged"
+])
 
-# Notebook cell 39
-for key in [('Full', 'KMeans', 3), ('Reduced', 'KMeans', 5)]:
-    scaler, model = models[key]
-    labels = model.predict(scaler.transform(inputs(val, sets[key[0]])))
-    profile = val.assign(cluster=labels).groupby('cluster')[features].mean()
-    print(key)
-    display(profile.round(2))
-    display(pd.Series(labels).value_counts().sort_index().rename('customers'))
+# Notebook cell 55
+experiments.sort_values("silhouette", ascending=False).round(4)
 
-# Notebook cell 42
+# Notebook cell 57
+scaler, model = models[("Full", "KMeans", 3)]
+labels = model.predict(scaler.transform(inputs(val, features)))
+
+# Notebook cell 58
+profile = val.assign(cluster=labels).groupby("cluster")[features].mean()
+profile.round(2)
+
+# Notebook cell 59
+pd.Series(labels).value_counts().sort_index()
+
+# Notebook cell 60
+scaler, model = models[("Reduced", "KMeans", 5)]
+labels = model.predict(scaler.transform(inputs(val, reduced)))
+
+# Notebook cell 61
+profile = val.assign(cluster=labels).groupby("cluster")[features].mean()
+profile.round(2)
+
+# Notebook cell 62
+pd.Series(labels).value_counts().sort_index()
+
+# Notebook cell 65
 checks = []
 
 
-# Notebook cell 43
+# Notebook cell 66
 for key in [('Full', 'KMeans', 3), ('Full', 'KMeans', 5), ('Reduced', 'KMeans', 5)]:
     scaler, model = models[key]
     cols = sets[key[0]]
@@ -256,104 +319,178 @@ for key in [('Full', 'KMeans', 3), ('Full', 'KMeans', 5), ('Reduced', 'KMeans', 
 
 
 
-# Notebook cell 44
+# Notebook cell 67
 stability = pd.DataFrame(checks, columns=['features', 'K', 'seed', 'ARI'])
-display(stability.round(4))
-stability.groupby(['features', 'K']).ARI.agg(['mean', 'min'])
 
-# Notebook cell 46
-# Editable selection — revisit after reading the previous outputs.
+# Notebook cell 68
+stability.round(4)
+
+# Notebook cell 69
+stability.groupby(['features', 'K'])['ARI'].agg(['mean', 'min'])
+
+# Notebook cell 71
 chosen = ('Reduced', 'KMeans', 5)
 cols = sets[chosen[0]]
 scaler, model = models[chosen]
 print('Selected:', chosen)
 
 
-# Notebook cell 47
+# Notebook cell 72
 display(experiments[(experiments.features == chosen[0]) &
                     (experiments.model == chosen[1]) &
                     (experiments.K == chosen[2])].round(4))
 
-# Notebook cell 48
-# Use the same fitted scaler and model for later months.
+# Notebook cell 73
+# predict m14
 hold['cluster'] = model.predict(scaler.transform(inputs(hold, cols)))
+
+
+# Notebook cell 74
+#Prepare common evaluation space
 H = prep.transform(inputs(hold, features))
-print('Later-month silhouette:', silhouette_score(H, hold.cluster,
-      sample_size=2000, random_state=42))
 
+# Notebook cell 75
+silhouette_score(H, hold.cluster, sample_size=2000, random_state=42)
 
-# Notebook cell 49
-print('Later-month DBI:', davies_bouldin_score(H, hold.cluster))
-# Compare the same customers in non-overlapping windows 6–8 and 12–14.
-early = train.assign(cluster=model.predict(scaler.transform(inputs(train, cols))))
-paired = early[['customer_id', 'cluster']].merge(hold[['customer_id', 'cluster']],
-         on='customer_id', suffixes=('_early', '_late'))
+# Notebook cell 76
+davies_bouldin_score(H, hold.cluster)
 
+# Notebook cell 77
+early = train.copy()
+early['cluster'] = model.predict(scaler.transform(inputs(train, cols)))
 
-# Notebook cell 50
-print('Shared customers:', len(paired))
-print('Temporal ARI:', adjusted_rand_score(paired.cluster_early, paired.cluster_late))
+# Notebook cell 78
+paired = early[['customer_id', 'cluster']].merge(
+    hold[['customer_id', 'cluster']],
+    on='customer_id',
+    suffixes=('_early', '_late')
+)
 
-# Notebook cell 52
-from sklearn.decomposition import PCA
+# Notebook cell 79
+len(paired)
+
+# Notebook cell 80
+paired.head()
+
+# Notebook cell 81
+adjusted_rand_score(paired.cluster_early, paired.cluster_late)
+
+# Notebook cell 83
 Z = scaler.transform(inputs(march, cols))
+
+# Notebook cell 84
 march['cluster'] = model.predict(Z)
-print('Customers assigned:', len(march))
-pca = PCA(n_components=2).fit(scaler.transform(inputs(train, cols)))
+
+# Notebook cell 85
+march['cluster'].value_counts().sort_index()
+
+# Notebook cell 86
+len(march)
+
+# Notebook cell 87
+from sklearn.decomposition import PCA
+
+pca = PCA(n_components=2)
+pca.fit(scaler.transform(inputs(train, cols)))
+
+# Notebook cell 88
+#Convert March features into 2D
 xy = pca.transform(Z)
-sns.scatterplot(x=xy[:, 0], y=xy[:, 1], hue=march.cluster.astype(str), s=12, alpha=0.5)
+
+# Notebook cell 89
+sns.scatterplot(x=xy[:, 0], y=xy[:, 1],
+                hue=march['cluster'].astype(str), s=12, alpha=0.5)
 plt.title('March clusters (PCA projection)')
 plt.show()
 
-# Notebook cell 53
+# Notebook cell 90
+#Join customer details
 march = march.merge(cs, on='customer_id', how='left', validate='one_to_one')
-profile = march.groupby('cluster')[features + ['avg_rating', 'avg_delays',
-                        'avg_pay_fails', 'months_observed', 'household_size']].mean()
-profile['customers'] = march.cluster.value_counts()
-profile['share_pct'] = 100 * profile.customers / len(march)
 
+# Notebook cell 91
+#Calculate cluster profiles
+profile = march.groupby('cluster')[features + [
+    'avg_rating', 'avg_delays', 'avg_pay_fails',
+    'months_observed', 'household_size'
+]].mean()
 
-# Notebook cell 54
-display(profile.round(2))
-display(pd.crosstab(march.cluster, march.plan_type, normalize='index').round(2))
+# Notebook cell 92
+#Calculate cluster size
+profile['customers'] = march['cluster'].value_counts()
 
-# Notebook cell 56
-# Use February personas for February-to-March observed churn.
-feb_labels = lt[lt.snapshot_month == 14][['customer_id', 'churned_next_month']]
-feb = hold[['customer_id', 'cluster']].merge(feb_labels, on='customer_id', validate='one_to_one')
+# Notebook cell 93
+#Calculate percentage share
+profile['share_pct'] = 100 * profile['customers'] / len(march)
+
+# Notebook cell 94
+profile.round(2)
+
+# Notebook cell 95
+#Understand plan preferences
+pd.crosstab(march['cluster'], march['plan_type'], normalize='index').round(2)
+
+# Notebook cell 97
+feb_labels = lt[lt['snapshot_month'] == 14][['customer_id', 'churned_next_month']]
+
+# Notebook cell 98
+#Join clusters with churn labels
+feb = hold[['customer_id', 'cluster']].merge(
+    feb_labels, on='customer_id', validate='one_to_one'
+)
+
+# Notebook cell 99
 assert len(feb) == len(feb_labels)
-churn = feb.groupby('cluster').churned_next_month.agg(['size', 'sum', 'mean'])
+feb.head()
 
+# Notebook cell 100
+#Calculate churn statistics
+churn = feb.groupby('cluster')['churned_next_month'].agg(['size', 'sum', 'mean'])
+churn
 
-# Notebook cell 57
+# Notebook cell 101
 churn.columns = ['feb_customers', 'feb_churned', 'feb_churn_rate']
 summary = profile.join(churn)
-summary['feb_churn_pct'] = 100 * summary.feb_churn_rate
+summary['feb_churn_pct'] = 100 * summary['feb_churn_rate']
+
+# Notebook cell 102
 summary.round(2)
 
-# Notebook cell 59
-# Editable names and actions; verify cluster IDs after rerunning.
-names = {0: 'Disengaged skippers', 1: 'Service-friction customers',
-         2: 'Highly engaged customers', 3: 'Discount-focused customers',
+# Notebook cell 104
+assert summary['avg_skipped'].idxmax() == 0
+assert summary['avg_tickets'].idxmax() == 1
+assert summary['avg_sessions'].idxmax() == 2
+assert summary['discount_share'].idxmax() == 3
+assert summary['avg_spend'].idxmax() == 4
+
+# Notebook cell 105
+names = {0: 'Disengaged skippers',
+         1: 'Service-friction customers',
+         2: 'Highly engaged customers',
+         3: 'Discount-focused customers',
          4: 'High-spend customers'}
 
-
-# Notebook cell 60
+# Notebook cell 106
 actions = {0: 'Test flexible delivery reminders',
            1: 'Proactive support and service recovery',
            2: 'Test loyalty or referral rewards',
            3: 'Test capped targeted discounts',
            4: 'Recommend premium meal options'}
 
-
-# Notebook cell 61
+# Notebook cell 107
 assert set(names) == set(summary.index) == set(actions)
+
+# Notebook cell 108
+#Assign names and actions
 summary['persona'] = summary.index.map(names)
 summary['marketing_action'] = summary.index.map(actions)
-march['persona'] = march.cluster.map(names)
-display(summary[['persona', 'customers', 'share_pct', 'feb_churn_pct', 'marketing_action']].round(2))
+march['persona'] = march['cluster'].map(names)
 
-# Notebook cell 63
+# Notebook cell 109
+#Display final persona summary
+summary[['persona', 'customers', 'share_pct',
+         'feb_churn_pct', 'marketing_action']].round(2)
+
+# Notebook cell 111
 out = Path('outputs/segmentation')
 out.mkdir(parents=True, exist_ok=True)
 assert len(march) == len(tf) and march.customer_id.is_unique
@@ -361,25 +498,25 @@ experiments.to_csv(out / 'experiment_log.csv', index=False)
 stability.to_csv(out / 'stability.csv', index=False)
 
 
-# Notebook cell 64
+# Notebook cell 112
 march[['customer_id', 'cluster', 'persona']].to_csv(out / 'customer_personas.csv', index=False)
 summary.round(4).to_csv(out / 'persona_summary.csv')
 
-# Notebook cell 65
+# Notebook cell 113
 # The persona sheet contains size, defining behaviour, churn and action.
 sheet = summary[['persona', 'customers', 'avg_spend', 'discount_share',
                  'avg_skipped', 'avg_sessions', 'avg_tickets', 'feb_churn_pct', 'marketing_action']].copy()
 sheet['discount_share'] *= 100
 
 
-# Notebook cell 66
+# Notebook cell 114
 sheet.columns = ['Persona', 'March size', 'Spend/mo', 'Discount %', 'Skips/mo',
                  'Sessions/mo', 'Tickets/mo', 'Feb churn %', 'Suggested action']
 text = '# FreshBox | March personas\n\n' + sheet.round(2).to_markdown(index=False)
 text += '\n\nChurn: February members cancelling in March. April outcomes are hidden.\n'
 (out / 'persona_sheet.md').write_text(text)
 
-# Notebook cell 67
+# Notebook cell 115
 # Review this rationale before submitting.
 rationale = ('K=3 separates groups better, but reduced K=5 identifies distinct ' 
              'support-heavy, high-spend and highly engaged groups, plus skippers ' 
@@ -387,7 +524,7 @@ rationale = ('K=3 separates groups better, but reduced K=5 identifies distinct '
              'The extra campaigns are hypotheses that need testing.')
 
 
-# Notebook cell 68
+# Notebook cell 116
 report = f"""# Phase 2 strategy — draft
 Selected: {chosen}. Three-month window; trained on month 8.
 Reason: {rationale}
@@ -406,11 +543,11 @@ Refresh personas and test actions with controlled campaigns.
 """
 
 
-# Notebook cell 69
+# Notebook cell 117
 (out / 'phase2_strategy_report.md').write_text(report)
 print('Saved:', sorted(p.name for p in out.iterdir()))
 
-# Notebook cell 71
+# Notebook cell 119
 # Compare relative behaviour in each persona (not a second clustering model).
 heat = summary.set_index('persona')[cols]
 heat = (heat - heat.mean()) / heat.std(ddof=0).replace(0, 1)
@@ -425,7 +562,7 @@ plt.ylabel('')
 plt.tight_layout()
 plt.show()
 
-# Notebook cell 72
+# Notebook cell 120
 # Build a concise sheet from the actual current profiles.
 import textwrap
 visual = summary.sort_values('feb_churn_pct', ascending=False).copy()
@@ -433,7 +570,7 @@ colors = {0: '#C47A35', 1: '#B74E52', 2: '#278477', 3: '#8065A7', 4: '#3976A8'}
 bar_colors = [colors[k] for k in visual.index]
 
 
-# Notebook cell 73
+# Notebook cell 121
 traits = {
     0: '%.2f skips/mo; %.1f app sessions/mo' % (summary.loc[0, 'avg_skipped'], summary.loc[0, 'avg_sessions']),
     1: '%.2f tickets/mo; %.2f delays/mo' % (summary.loc[1, 'avg_tickets'], summary.loc[1, 'avg_delays']),
@@ -443,10 +580,10 @@ traits = {
 }
 
 
-# Notebook cell 74
+# Notebook cell 122
 feb_baseline = 100 * feb.churned_next_month.mean()
 
-# Notebook cell 76
+# Notebook cell 124
 # Two aligned charts: size today and observed historical churn.
 fig = plt.figure(figsize=(11.7, 8.3), facecolor='white')
 fig.text(.055, .955, 'FreshBox | Customer personas', fontsize=22, weight='bold', color='#17354A')
@@ -469,7 +606,7 @@ for ax, metric in [(ax1, 'share_pct'), (ax2, 'feb_churn_pct')]:
     ax.tick_params(axis='both', length=0, labelsize=10)
 fig.text(.65, .443, f'Dashed line: February cohort average {feb_baseline:.1f}%', fontsize=9, color='#465C6B')
 
-# Notebook cell 77
+# Notebook cell 125
 # Complete the one-page marketing sheet and save both formats.
 ax_table = fig.add_axes([.055, .093, .89, .30])
 ax_table.axis('off')

@@ -65,7 +65,7 @@ On Windows PowerShell, use python -m venv .venv to create the environment and us
 streamlit run app.py
 ```
 
-Use the local address printed in the terminal. The app has an overview, a customer lookup and a city forecast view. The customer view shows persona, risk, voucher decision and reasons. The city view supports individual cities, multiple-city comparison and all 12 cities using daily line graphs, historical validation results and CSV downloads. Voucher assumptions can be changed without retraining the churn model.
+Use the local address printed in the terminal. The app has an overview, a customer lookup and a city forecast view. The customer view shows persona, risk, voucher decision and reasons. The city view supports individual cities, multiple-city comparison and all 12 cities using daily line graphs, historical validation results and CSV downloads. The app uses fixed voucher assumptions. Alternative scenarios are evaluated in Phase 5.
 
 The included outputs allow the app to be opened without retraining first. Streamlit browser operation has been tested locally.
 
