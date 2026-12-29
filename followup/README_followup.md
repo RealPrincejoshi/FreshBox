@@ -1,7 +1,7 @@
 # FreshBox follow-up: running and submission
 
 ## Kaggle
-1. Import `FreshBox_followup_complete.ipynb` into a NEW Kaggle notebook.
+1. Import `FreshBox_Followup_Tasks.ipynb` into a NEW Kaggle notebook.
 2. Attach the two datasets you already added: `freshbox-cleaned` (the four cleaned tables) and `after-viva-task` (April activity). Keep datasets private and only upload data you are permitted to share.
 3. For Task 3, attach `kochi_m9_m11_raw_amounts.csv` from this package as an additional private input, or attach the original raw `monthly_activity.csv`. The notebook searches Kaggle inputs for either exact filename. The other Python scripts do not need separate upload: the reusable functions were copied into notebook cells from the original repository.
 4. Run All. The notebook saves results under `/kaggle/working/freshbox_followup/`. It will train the original selected churn blend once. No forecasting or algorithm search is run.
@@ -14,7 +14,7 @@ Keep the original notebooks and data unchanged. Create a `followup/` folder unde
 - `viva_voucher_list.csv`: Task 1 at 25% margin.
 - `viva_voucher_list_margin20.csv`: Task 2 revised list (the base list has been kept separately for comparison).
 - `task_notes.md`: Task 1, 2 and 3 reasoning and outputs.
-- `FreshBox_followup_complete.ipynb`: code for all three tasks.
+- `FreshBox_Followup_Tasks.ipynb`: code for all three tasks.
 
 Additional files contain voucher details, comparison tables, the corrected historical table, corrected March personas, the raw-amount extract and the currency audit. `monthly_activity_corrected.csv` is a separate output, not an overwrite of the original data. The source dataset contains customer IDs; only commit/share data if you have the mentor's permission. Review the notebook and results, then commit the actual code and required outputs to your project repository. No remote repository has been modified by this package.
 
