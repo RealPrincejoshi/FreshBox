@@ -10,7 +10,9 @@ Author: Prince Joshi
 ### What changed from March and why
 - March baseline: 8,875 customers, 1,621 at risk (18.26%), 1,000 vouchers costing INR 200,000, expected net INR 323,150.15.
 - Cohort shift: 8,062 shared IDs, 813 March IDs absent from April, 0 new April IDs (absence does not confirm cancellation).
-- Composition effect: overall mean risk dipped from 8.93% to 8.77%, even though shared customers rose by +1.24 pp (7.53% to 8.77%). The 813 absent March customers averaged 22.84% risk in March, so removing that higher-risk group lowered the overall mean while raising the at-risk share (18.26% to 18.44%).
+- Of the March customers missing in April, 471 were at risk. Removing them reduced the at-risk percentage among returning customers to 14.26%.
+- After using April activity, 910 returning customers became at risk and 573 moved below the 15% cutoff. As a result, the at-risk percentage increased to 18.44%.
+- The overall average risk decreased because the customers missing in April had higher average risk, while the average risk of returning customers increased.
 - Weekly activity rates (April has 4 inferred weeks vs. 5 in March): orders/week 0.650 to 0.672; skip rate 0.316 to 0.328; spend/week INR 735.18 to INR 764.51; estimated monthly spend (all history) INR 3,053.41 to INR 3,168.67.
 - Expected net value changed by INR -3,888.99 under the unchanged model and formula.
 
@@ -20,7 +22,7 @@ Author: Prince Joshi
 - Vouchers selected: 1,000 to 986 (14 removed, 0 added)
 - Total cost: INR 200,000 to INR 197,200
 - Expected net value: INR 319,261.16 to INR 215,420.16 (INR -103,841.00)
-- Why: a lower uniform margin cuts gross benefit before cost by 20% without changing risk-times-spend ranking, so borderline recipients fall below break-even (INR 0) and drop out; the INR 200,000 budget is a cap.
+- A lower profit margin reduces the expected profit from each retained customer. Since the voucher still costs INR 200, some customers are no longer profitable to target. We therefore select fewer customers and leave INR 2,800 of the budget unused.
 
 ## Task 3 — Kochi M9–M11 Paise-to-Rupee Fix & Persona Rerun
 - Scope: 1,122 distinct Kochi customer-month records in M9–M11 (after exact duplicate removal).

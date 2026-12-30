@@ -1,24 +1,95 @@
-# FreshBox follow-up: running and submission
+# FreshBox Follow-up Tasks
 
-## Repository layout & changes
-Phases 1–4 notebooks, data, and source modules remain unchanged. Phase 5 (`notebooks/05_retention_decision.ipynb` and `src/retention_pipeline.py`) was extended with backward-compatible `month` (default `15`) and `profit_margin` (default `0.25`) parameters (CLI flags `--month` and `--profit-margin`). All follow-up work runs from `followup/FreshBox_Followup_Tasks.ipynb`, outside `notebooks/` so `run_all.py` ignores it.
+## 1. Objective
 
-## Local run (VS Code / terminal)
-1. Place the mentor-provided April file at `data/raw/viva_new_month.csv`.
-2. Activate the project virtual environment and run from the repository root:
-   `python run_notebook.py followup/FreshBox_Followup_Tasks.ipynb`
-3. Outputs are written to `followup/outputs/`. Original raw and cleaned datasets are never overwritten.
+This follow-up uses April 2026 customer activity (M16)
+to complete three tasks:
 
-## Kaggle run
-1. Import `followup/FreshBox_Followup_Tasks.ipynb` into a new Kaggle notebook.
-2. Attach `freshbox-cleaned` and `after-viva-task` (April activity).
-3. For Task 3, attach `kochi_m9_m11_raw_amounts.csv` or the original raw `monthly_activity.csv` (the notebook searches `/kaggle/input` for either file).
-4. Run All. Outputs are saved to `/kaggle/working/freshbox_followup/`.
+1. Predict May churn and prepare a voucher list
+   using a 25% profit margin.
+2. Recalculate the voucher list using a 20% profit margin.
+3. Verify Kochi's currency correction for months 9–11
+   and rerun customer segmentation.
 
-## Required hand-back files (in `followup/outputs/`)
-- `viva_predictions.csv`: Task 1 churn probabilities for all 8,062 April customers.
-- `viva_voucher_list.csv`: Task 1 voucher recipients at 25% margin.
-- `viva_voucher_list_margin20.csv`: Task 2 voucher recipients at 20% margin.
-- `task_notes.md`: Plain-language answers for Tasks 1, 2, and 3, plus limitations.
+## 2. Changes to the original project
 
-Supporting CSVs in `followup/outputs/` hold voucher details, March-vs-April and 25%-vs-20% comparisons, the raw Kochi M9–M11 extract, the currency audit, `monthly_activity_corrected.csv`, persona comparison metrics, persona counts, and `viva_personas_corrected.csv`.
+The original Phase 1 to Phase 4 analysis methods remain
+unchanged.
+
+Phase 5 was updated to accept the scoring month and profit
+margin as parameters. The default values remain month 15
+and a 25% profit margin.
+
+All follow-up tasks are completed in
+`followup/FreshBox_Followup_Tasks.ipynb`.
+
+The follow-up notebook runs separately from the original
+five phases. The original datasets and submission files
+are preserved.
+
+## 3. Run locally using VS Code
+
+1. Place the April dataset at `data/raw/viva_new_month.csv`.
+2. Activate the project virtual environment.
+3. Run the following command from the project root:
+
+   ```bash
+   python run_notebook.py followup/FreshBox_Followup_Tasks.ipynb
+   ```
+
+4. The results are saved in `followup/outputs/`.
+
+You can also open the follow-up notebook directly in
+VS Code and select Run All.
+
+## 4. Run using Kaggle
+
+1. Import `FreshBox_Followup_Tasks.ipynb`.
+2. Attach the `freshbox-cleaned` and `after-viva-task`
+   datasets.
+3. Attach either `kochi_m9_m11_raw_amounts.csv`
+   or the original raw `monthly_activity.csv` for Task 3.
+4. Run all cells.
+
+The results are saved in
+`/kaggle/working/freshbox_followup/`.
+
+## 5. Results
+
+| Metric | Result |
+|---|---:|
+| April customers scored | 8,062 |
+| Customers at risk | 1,487 |
+| At-risk percentage | 18.44% |
+| Vouchers at 25% margin | 1,000 |
+| Vouchers at 20% margin | 986 |
+| Kochi records checked | 1,122 |
+| Additional currency corrections | 0 |
+| March persona changes | 0 |
+
+The 15% churn threshold identifies customers at risk.
+Voucher recipients are selected based on positive expected
+net value within the available budget.
+
+## 6. Main output files
+
+All local results are available in `followup/outputs/`.
+
+| File | Purpose |
+|---|---|
+| `viva_predictions.csv` | May churn probabilities for April customers |
+| `viva_voucher_list.csv` | Selected customers at 25% margin |
+| `viva_voucher_list_margin20.csv` | Selected customers at 20% margin |
+| `task_notes.md` | Explanation and findings for all three tasks |
+
+The remaining CSV files contain detailed voucher
+calculations, month and margin comparisons, corrected
+currency values and customer segmentation results.
+
+## 7. Limitations
+
+Actual May churn labels are unavailable, so May prediction
+accuracy cannot be measured.
+
+Expected profit and expected customers saved are estimates
+based on the model predictions and business assumptions.
